@@ -1,0 +1,39 @@
+[package]
+name = "chad-ops"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "KCP+FEC multi-file self-updater and feedback transport/daemon for Chad apps."
+
+[features]
+default = []
+clipboard = ["dep:arboard", "dep:png", "dep:windows-sys"]
+
+[[bin]]
+name = "chad-ops"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+flate2 = { version = "1.1", default-features = false, features = ["miniz_oxide"] }
+getrandom = "0.4"
+kcp = "0.6"
+reed-solomon-erasure = { version = "6", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+socket2 = "0.6"
+png = { version = "0.17", optional = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+arboard = { version = "3", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", optional = true, features = [
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+] }
+
+[profile.release]
+strip = true
+lto = "thin"
